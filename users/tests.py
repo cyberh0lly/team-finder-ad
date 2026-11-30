@@ -8,15 +8,47 @@ from django.contrib import admin
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import Client, TestCase
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
-from PIL import Image
+from PIL import Image, ImageChops
 
 from projects.forms import ProjectForm
 from projects.models import Project
 
+from .avatar import generate_avatar
 from .forms import UserProfileForm
 from .models import Skill, User
+
+
+class AvatarTests(SimpleTestCase):
+    def test_avatar_dimensions_padding_and_centering(self):
+        for size in ((200, 200), (80, 80), (400, 400), (160, 80), (80, 160)):
+            for name in ('Анна', 'Яна', 'Жанна', 'William'):
+                for scale in (0.5, 2):
+                    with self.subTest(size=size, name=name, scale=scale):
+                        with patch('users.avatar.AVATAR_SIZE', size), patch(
+                            'users.avatar.AVATAR_FONT_SCALE', scale,
+                        ):
+                            avatar = generate_avatar(name)
+                        with Image.open(avatar) as image:
+                            self.assertEqual(image.size, size)
+                            self.assertEqual(image.format, 'PNG')
+                            background = Image.new('RGB', size, (100, 120, 140))
+                            bounds = ImageChops.difference(image, background).getbbox()
+                            self.assertIsNotNone(bounds)
+                            left, top, right, bottom = bounds
+                            padding = int(min(size) * 0.1)
+                            self.assertGreaterEqual(min(left, top), padding)
+                            self.assertLessEqual(right, size[0] - padding)
+                            self.assertLessEqual(bottom, size[1] - padding)
+                            self.assertAlmostEqual((left + right) / 2, size[0] / 2, delta=2)
+                            self.assertAlmostEqual((top + bottom) / 2, size[1] / 2, delta=2)
+                            self.assertIn((255, 255, 255), image.getdata())
+
+    def test_avatar_uses_first_uppercase_letter_and_supports_cyrillic(self):
+        self.assertEqual(generate_avatar('анна').read(), generate_avatar('Алексей').read())
+        avatars = [generate_avatar(name).read() for name in ('Анна', 'Борис', 'Жанна', 'Яна')]
+        self.assertEqual(len(set(avatars)), 4)
 
 
 class UserTests(TestCase):
