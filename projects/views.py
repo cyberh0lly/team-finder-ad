@@ -35,7 +35,7 @@ def project_detail(request, project_id):
     )
 
 
-@login_required(login_url='users:login')
+@login_required
 def create_project(request):
     form = ProjectForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
@@ -51,7 +51,7 @@ def create_project(request):
     )
 
 
-@login_required(login_url='users:login')
+@login_required
 def edit_project(request, project_id):
     project = get_object_or_404(Project, pk=project_id)
     if request.user != project.owner:

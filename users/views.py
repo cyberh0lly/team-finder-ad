@@ -114,7 +114,7 @@ def remove_skill(request, user_id, skill_id):
     return JsonResponse({'removed': True})
 
 
-@login_required(login_url='users:login')
+@login_required
 def edit_profile(request):
     form = UserProfileForm(
         request.POST if request.method == 'POST' else None,
@@ -127,7 +127,7 @@ def edit_profile(request):
     return render(request, 'users/edit_profile.html', {'form': form})
 
 
-@login_required(login_url='users:login')
+@login_required
 def change_password(request):
     form = PasswordChangeForm(
         user=request.user,
