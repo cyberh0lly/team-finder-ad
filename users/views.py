@@ -12,6 +12,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
 
+from team_finder.constants import PAGE_SIZE, SKILL_NAME_MAX_LENGTH, SKILL_SUGGESTION_LIMIT
+
 from .forms import UserLoginForm, UserProfileForm, UserRegistrationForm
 from .models import Skill, User
 
@@ -23,7 +25,7 @@ def user_list(request):
         participants = participants.filter(
             skills__name=active_skill
         ).distinct()
-    page_obj = Paginator(participants, 12).get_page(request.GET.get('page'))
+    page_obj = Paginator(participants, PAGE_SIZE).get_page(request.GET.get('page'))
     context = {
         'participants': participants,
         'all_skills': Skill.objects.order_by('name'),
@@ -50,7 +52,7 @@ def user_detail(request, user_id):
 def skill_list(request):
     skills = Skill.objects.filter(
         name__istartswith=request.GET.get('q', '').strip(),
-    ).order_by('name').values('id', 'name')[:10]
+    ).order_by('name').values('id', 'name')[:SKILL_SUGGESTION_LIMIT]
     return JsonResponse(list(skills), safe=False)
 
 
@@ -82,12 +84,12 @@ def add_skill(request, user_id):
         skill = get_object_or_404(Skill, pk=skill_id)
     else:
         name = data.get('name')
-        if not isinstance(name, str) or not 1 <= len(name.strip()) <= 124:
+        if not isinstance(name, str) or not 1 <= len(name.strip()) <= SKILL_NAME_MAX_LENGTH:
             return JsonResponse(
                 {
                     'error': (
                         'Название навыка должно содержать '
-                        'от 1 до 124 символов.'
+                        f'от 1 до {SKILL_NAME_MAX_LENGTH} символов.'
                     )
                 },
                 status=400,

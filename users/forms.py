@@ -1,9 +1,10 @@
 import re
-from urllib.parse import urlsplit
 
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
+
+from team_finder.validators import validate_github_url
 
 from .models import User
 
@@ -97,9 +98,5 @@ class UserProfileForm(forms.ModelForm):
 
     def clean_github_url(self):
         github_url = self.cleaned_data['github_url']
-        if not github_url:
-            return github_url
-        url = urlsplit(github_url)
-        if url.scheme not in ('http', 'https') or url.hostname != 'github.com':
-            raise forms.ValidationError('Укажите ссылку на сайт github.com.')
+        validate_github_url(github_url)
         return github_url

@@ -42,7 +42,7 @@ TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
-            BASE_DIR / f"templates_var{config('TASK_VERSION', default='1')}"
+            BASE_DIR / f"templates_var{config('TASK_VERSION', default='2')}"
         ],
         "APP_DIRS": True,
         "OPTIONS": {

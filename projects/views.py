@@ -5,6 +5,8 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from team_finder.constants import PAGE_SIZE
+
 from .forms import ProjectForm
 from .models import Project
 
@@ -13,7 +15,7 @@ def project_list(request):
     projects = Project.objects.select_related('owner').prefetch_related(
         'participants',
     ).order_by('-created_at', '-id')
-    page_obj = Paginator(projects, 12).get_page(request.GET.get('page'))
+    page_obj = Paginator(projects, PAGE_SIZE).get_page(request.GET.get('page'))
     return render(
         request,
         'projects/project_list.html',
@@ -98,11 +100,11 @@ def toggle_participate(request, project_id):
     participating = project.participants.filter(pk=request.user.pk).exists()
     if participating:
         project.participants.remove(request.user)
+    elif project.status != 'open':
+        return JsonResponse(
+            {'error': 'Нельзя присоединиться к завершённому проекту.'},
+            status=400,
+        )
     else:
-        if project.status != 'open':
-            return JsonResponse(
-                {'error': 'Нельзя присоединиться к завершённому проекту.'},
-                status=400,
-            )
         project.participants.add(request.user)
     return JsonResponse({'status': 'ok', 'participating': not participating})

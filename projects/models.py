@@ -1,9 +1,11 @@
 from django.conf import settings
 from django.db import models
 
+from team_finder.constants import PROJECT_NAME_MAX_LENGTH
+
 
 class Project(models.Model):
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=PROJECT_NAME_MAX_LENGTH)
     description = models.TextField(blank=True)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -16,8 +16,8 @@ def generate_avatar(name):
     font = ImageFont.load_default(size=100)
 
     bbox = draw.textbbox((0, 0), letter, font=font)
-    x = (200 - (bbox[2] - bbox[0])) / 2
-    y = (200 - (bbox[3] - bbox[1])) / 2 - bbox[1]
+    x = (image.width - (bbox[2] - bbox[0])) / 2
+    y = (image.height - (bbox[3] - bbox[1])) / 2 - bbox[1]
 
     draw.text(
         (x, y),

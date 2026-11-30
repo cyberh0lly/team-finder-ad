@@ -5,6 +5,8 @@ from django.contrib.auth.models import (
 )
 from django.db import models
 
+from team_finder.constants import SKILL_NAME_MAX_LENGTH
+
 from .avatar import generate_avatar
 
 
@@ -33,7 +35,7 @@ class UserManager(BaseUserManager):
 
 
 class Skill(models.Model):
-    name = models.CharField(max_length=124, unique=True)
+    name = models.CharField(max_length=SKILL_NAME_MAX_LENGTH, unique=True)
 
     def __str__(self):
         return self.name

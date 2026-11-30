@@ -1,6 +1,7 @@
-from urllib.parse import urlsplit
-
 from django import forms
+
+from team_finder.constants import PROJECT_NAME_MAX_LENGTH
+from team_finder.validators import validate_github_url
 
 from .models import Project
 
@@ -19,7 +20,7 @@ class ProjectForm(forms.ModelForm):
             'name': {
                 'required': 'Введите название проекта.',
                 'max_length': (
-                    'Название проекта не должно превышать 200 символов.'
+                    f'Название проекта не должно превышать {PROJECT_NAME_MAX_LENGTH} символов.'
                 ),
             },
             'github_url': {'invalid': 'Введите корректную ссылку на GitHub.'},
@@ -39,9 +40,5 @@ class ProjectForm(forms.ModelForm):
 
     def clean_github_url(self):
         github_url = self.cleaned_data['github_url']
-        if not github_url:
-            return github_url
-        url = urlsplit(github_url)
-        if url.scheme not in ('http', 'https') or url.hostname != 'github.com':
-            raise forms.ValidationError('Укажите ссылку на сайт github.com.')
+        validate_github_url(github_url)
         return github_url
