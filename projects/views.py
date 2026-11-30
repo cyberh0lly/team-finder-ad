@@ -5,7 +5,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from team_finder.constants import PAGE_SIZE
+from team_finder.constants import PAGE_SIZE, PROJECT_STATUS_CLOSED, PROJECT_STATUS_OPEN
 
 from .forms import ProjectForm
 from .models import Project
@@ -75,11 +75,11 @@ def complete_project(request, project_id):
     project = get_object_or_404(Project, pk=project_id)
     if not request.user.is_authenticated or request.user != project.owner:
         raise PermissionDenied
-    if project.status != 'open':
+    if project.status != PROJECT_STATUS_OPEN:
         return JsonResponse({'error': 'Проект уже завершён.'}, status=400)
-    project.status = 'closed'
+    project.status = PROJECT_STATUS_CLOSED
     project.save(update_fields=['status'])
-    return JsonResponse({'status': 'ok', 'project_status': 'closed'})
+    return JsonResponse({'status': 'ok', 'project_status': PROJECT_STATUS_CLOSED})
 
 
 @require_POST
@@ -100,7 +100,7 @@ def toggle_participate(request, project_id):
     participating = project.participants.filter(pk=request.user.pk).exists()
     if participating:
         project.participants.remove(request.user)
-    elif project.status != 'open':
+    elif project.status != PROJECT_STATUS_OPEN:
         return JsonResponse(
             {'error': 'Нельзя присоединиться к завершённому проекту.'},
             status=400,

@@ -5,7 +5,13 @@ from django.contrib.auth.models import (
 )
 from django.db import models
 
-from team_finder.constants import SKILL_NAME_MAX_LENGTH
+from team_finder.constants import (
+    PHONE_MAX_LENGTH,
+    SKILL_NAME_MAX_LENGTH,
+    USER_ABOUT_MAX_LENGTH,
+    USER_NAME_MAX_LENGTH,
+    USER_SURNAME_MAX_LENGTH,
+)
 
 from .avatar import generate_avatar
 
@@ -43,12 +49,12 @@ class Skill(models.Model):
 
 class User(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)
-    name = models.CharField(max_length=124)
-    surname = models.CharField(max_length=124)
+    name = models.CharField(max_length=USER_NAME_MAX_LENGTH)
+    surname = models.CharField(max_length=USER_SURNAME_MAX_LENGTH)
     avatar = models.ImageField(upload_to='avatars/', blank=True)
-    phone = models.CharField(max_length=12, blank=True)
+    phone = models.CharField(max_length=PHONE_MAX_LENGTH, blank=True)
     github_url = models.URLField(blank=True)
-    about = models.TextField(max_length=256, blank=True)
+    about = models.TextField(max_length=USER_ABOUT_MAX_LENGTH, blank=True)
     skills = models.ManyToManyField(Skill, blank=True, related_name='users')
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

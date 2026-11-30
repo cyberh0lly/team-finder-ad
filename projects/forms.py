@@ -1,6 +1,10 @@
 from django import forms
 
-from team_finder.constants import PROJECT_NAME_MAX_LENGTH
+from team_finder.constants import (
+    PROJECT_NAME_MAX_LENGTH,
+    PROJECT_STATUS_CLOSED,
+    PROJECT_STATUS_OPEN,
+)
 from team_finder.validators import validate_github_url
 
 from .models import Project
@@ -32,7 +36,7 @@ class ProjectForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        labels = {'open': 'Открыт', 'closed': 'Закрыт'}
+        labels = {PROJECT_STATUS_OPEN: 'Открыт', PROJECT_STATUS_CLOSED: 'Закрыт'}
         self.fields['status'].choices = [
             (value, labels.get(value, label))
             for value, label in Project._meta.get_field('status').choices

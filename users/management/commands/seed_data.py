@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from projects.models import Project
+from team_finder.constants import PROJECT_STATUS_CLOSED, PROJECT_STATUS_OPEN
 from users.models import Skill, User
 
 
@@ -12,7 +13,7 @@ DEMO_USERS = (
         'email': 'anna@example.com', 'name': 'Анна', 'surname': 'Смирнова',
         'about': 'Изучаю Django и разрабатываю серверную часть веб-приложений.',
         'skills': ('Python', 'Django', 'PostgreSQL'),
-        'project': 'Трекер привычек', 'status': 'open',
+        'project': 'Трекер привычек', 'status': PROJECT_STATUS_OPEN,
         'description': 'Приложение для ежедневных привычек. Ищу разработчиков интерфейса.',
         'participant': 'maxim@example.com',
     },
@@ -20,7 +21,7 @@ DEMO_USERS = (
         'email': 'maxim@example.com', 'name': 'Максим', 'surname': 'Иванов',
         'about': 'Создаю удобные интерфейсы и изучаю JavaScript.',
         'skills': ('HTML', 'CSS', 'JavaScript'),
-        'project': 'Планировщик задач', 'status': 'open',
+        'project': 'Планировщик задач', 'status': PROJECT_STATUS_OPEN,
         'description': 'Планировщик личных задач со сроками и отметками о выполнении.',
         'participant': 'maria@example.com',
     },
@@ -28,7 +29,7 @@ DEMO_USERS = (
         'email': 'maria@example.com', 'name': 'Мария', 'surname': 'Кузнецова',
         'about': 'Проектирую интерфейсы в Figma и занимаюсь вёрсткой.',
         'skills': ('Figma', 'HTML', 'CSS'),
-        'project': 'Портфолио дизайнера', 'status': 'closed',
+        'project': 'Портфолио дизайнера', 'status': PROJECT_STATUS_CLOSED,
         'description': 'Завершённый сайт с примерами дизайна и описаниями работ.',
         'participant': 'elena@example.com',
     },
@@ -36,7 +37,7 @@ DEMO_USERS = (
         'email': 'dmitry@example.com', 'name': 'Дмитрий', 'surname': 'Волков',
         'about': 'Пишу на Python, использую Git и запускаю приложения в Docker.',
         'skills': ('Python', 'Docker', 'Git'),
-        'project': 'Сервис учёта расходов', 'status': 'open',
+        'project': 'Сервис учёта расходов', 'status': PROJECT_STATUS_OPEN,
         'description': 'Сервис для записи расходов по категориям и планирования бюджета.',
         'participant': 'anna@example.com',
     },
@@ -44,7 +45,7 @@ DEMO_USERS = (
         'email': 'elena@example.com', 'name': 'Елена', 'surname': 'Соколова',
         'about': 'Изучаю базы данных и анализирую данные с помощью SQL и Python.',
         'skills': ('SQL', 'PostgreSQL', 'Python'),
-        'project': 'Каталог книг', 'status': 'closed',
+        'project': 'Каталог книг', 'status': PROJECT_STATUS_CLOSED,
         'description': 'Готовый каталог прочитанных книг с описаниями и заметками.',
         'participant': 'dmitry@example.com',
     },

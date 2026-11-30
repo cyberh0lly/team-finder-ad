@@ -1,7 +1,12 @@
 from django.conf import settings
 from django.db import models
 
-from team_finder.constants import PROJECT_NAME_MAX_LENGTH
+from team_finder.constants import (
+    PROJECT_NAME_MAX_LENGTH,
+    PROJECT_STATUS_CLOSED,
+    PROJECT_STATUS_MAX_LENGTH,
+    PROJECT_STATUS_OPEN,
+)
 
 
 class Project(models.Model):
@@ -15,9 +20,12 @@ class Project(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     github_url = models.URLField(blank=True)
     status = models.CharField(
-        max_length=6,
-        choices=[('open', 'Open'), ('closed', 'Closed')],
-        default='open',
+        max_length=PROJECT_STATUS_MAX_LENGTH,
+        choices=[
+            (PROJECT_STATUS_OPEN, 'Open'),
+            (PROJECT_STATUS_CLOSED, 'Closed'),
+        ],
+        default=PROJECT_STATUS_OPEN,
     )
     participants = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
