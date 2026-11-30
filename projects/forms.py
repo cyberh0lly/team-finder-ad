@@ -5,12 +5,12 @@ from team_finder.constants import (
     PROJECT_STATUS_CLOSED,
     PROJECT_STATUS_OPEN,
 )
-from team_finder.validators import validate_github_url
+from team_finder.mixins import GitHubUrlMixin
 
 from .models import Project
 
 
-class ProjectForm(forms.ModelForm):
+class ProjectForm(GitHubUrlMixin, forms.ModelForm):
     class Meta:
         model = Project
         fields = ('name', 'description', 'github_url', 'status')
@@ -41,8 +41,3 @@ class ProjectForm(forms.ModelForm):
             (value, labels.get(value, label))
             for value, label in Project._meta.get_field('status').choices
         ]
-
-    def clean_github_url(self):
-        github_url = self.cleaned_data['github_url']
-        validate_github_url(github_url)
-        return github_url

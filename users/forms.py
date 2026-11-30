@@ -4,7 +4,7 @@ from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
-from team_finder.validators import validate_github_url
+from team_finder.mixins import GitHubUrlMixin
 
 from .models import User
 
@@ -61,7 +61,7 @@ class UserLoginForm(forms.Form):
         return cleaned_data
 
 
-class UserProfileForm(forms.ModelForm):
+class UserProfileForm(GitHubUrlMixin, forms.ModelForm):
     class Meta:
         model = User
         fields = ('name', 'surname', 'avatar', 'about', 'phone', 'github_url')
@@ -96,8 +96,3 @@ class UserProfileForm(forms.ModelForm):
                 'Этот номер телефона уже используется другим пользователем.'
             )
         return f'+7{number}'
-
-    def clean_github_url(self):
-        github_url = self.cleaned_data['github_url']
-        validate_github_url(github_url)
-        return github_url

@@ -1,21 +1,20 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.core.paginator import Paginator
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from team_finder.constants import PAGE_SIZE, PROJECT_STATUS_CLOSED, PROJECT_STATUS_OPEN
+from team_finder.constants import PROJECT_STATUS_CLOSED, PROJECT_STATUS_OPEN
+from team_finder.services import paginate
 
 from .forms import ProjectForm
 from .models import Project
+from .services import get_projects
 
 
 def project_list(request):
-    projects = Project.objects.select_related('owner').prefetch_related(
-        'participants',
-    ).order_by('-created_at', '-id')
-    page_obj = Paginator(projects, PAGE_SIZE).get_page(request.GET.get('page'))
+    projects = get_projects().order_by('-created_at', '-id')
+    page_obj = paginate(request, projects)
     return render(
         request,
         'projects/project_list.html',
@@ -25,9 +24,7 @@ def project_list(request):
 
 def project_detail(request, project_id):
     project = get_object_or_404(
-        Project.objects.select_related('owner').prefetch_related(
-            'participants'
-        ),
+        get_projects(),
         pk=project_id,
     )
     return render(
