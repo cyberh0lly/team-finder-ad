@@ -1,4 +1,5 @@
 import json
+from http import HTTPStatus
 from urllib.parse import urlencode
 
 from django import forms
@@ -61,15 +62,15 @@ def add_skill(request, user_id):
     user = get_object_or_404(User, pk=user_id)
     if not request.user.is_authenticated or request.user.pk != user.pk:
         return JsonResponse(
-            {'error': 'Можно менять только свои навыки.'}, status=403
+            {'error': 'Можно менять только свои навыки.'}, status=HTTPStatus.FORBIDDEN
         )
     try:
         data = json.loads(request.body)
     except (ValueError, UnicodeDecodeError):
-        return JsonResponse({'error': 'Некорректный JSON.'}, status=400)
+        return JsonResponse({'error': 'Некорректный JSON.'}, status=HTTPStatus.BAD_REQUEST)
     if not isinstance(data, dict):
         return JsonResponse(
-            {'error': 'Ожидается объект с skill_id или name.'}, status=400
+            {'error': 'Ожидается объект с skill_id или name.'}, status=HTTPStatus.BAD_REQUEST
         )
     created = False
     if 'skill_id' in data:
@@ -79,7 +80,7 @@ def add_skill(request, user_id):
             ).clean(data['skill_id'])
         except forms.ValidationError:
             return JsonResponse(
-                {'error': 'Некорректный ID навыка.'}, status=400
+                {'error': 'Некорректный ID навыка.'}, status=HTTPStatus.BAD_REQUEST
             )
         skill = get_object_or_404(Skill, pk=skill_id)
     else:
@@ -92,7 +93,7 @@ def add_skill(request, user_id):
                         f'от 1 до {SKILL_NAME_MAX_LENGTH} символов.'
                     )
                 },
-                status=400,
+                status=HTTPStatus.BAD_REQUEST,
             )
         skill, created = Skill.objects.get_or_create(name=name.strip())
     added = not user.skills.filter(pk=skill.pk).exists()
@@ -107,7 +108,7 @@ def remove_skill(request, user_id, skill_id):
     user = get_object_or_404(User, pk=user_id)
     if not request.user.is_authenticated or request.user.pk != user.pk:
         return JsonResponse(
-            {'error': 'Можно менять только свои навыки.'}, status=403
+            {'error': 'Можно менять только свои навыки.'}, status=HTTPStatus.FORBIDDEN
         )
     skill = get_object_or_404(user.skills, pk=skill_id)
     user.skills.remove(skill)

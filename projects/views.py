@@ -1,3 +1,5 @@
+from http import HTTPStatus
+
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, JsonResponse
@@ -70,26 +72,26 @@ def complete_project(request, project_id):
     if not request.user.is_authenticated or request.user != project.owner:
         raise PermissionDenied
     if project.status != PROJECT_STATUS_OPEN:
-        return JsonResponse({'error': 'Проект уже завершён.'}, status=400)
+        return JsonResponse({'error': 'Проект уже завершён.'}, status=HTTPStatus.BAD_REQUEST)
     project.status = PROJECT_STATUS_CLOSED
     project.save(update_fields=['status'])
-    return JsonResponse({'status': 'ok', 'project_status': PROJECT_STATUS_CLOSED})
+    return JsonResponse({'status': 'ok', 'project_status': project.status})
 
 
 @require_POST
 def toggle_participate(request, project_id):
     if not request.user.is_authenticated:
         return JsonResponse(
-            {'error': 'Для участия необходимо войти в аккаунт.'}, status=403
+            {'error': 'Для участия необходимо войти в аккаунт.'}, status=HTTPStatus.FORBIDDEN
         )
     try:
         project = get_object_or_404(Project, pk=project_id)
     except Http404:
-        return JsonResponse({'error': 'Проект не найден.'}, status=404)
+        return JsonResponse({'error': 'Проект не найден.'}, status=HTTPStatus.NOT_FOUND)
     if request.user.pk == project.owner_id:
         return JsonResponse(
             {'error': 'Автор не может отказаться от участия в своём проекте.'},
-            status=403,
+            status=HTTPStatus.FORBIDDEN,
         )
     participating = project.participants.filter(pk=request.user.pk).exists()
     if participating:
@@ -97,7 +99,7 @@ def toggle_participate(request, project_id):
     elif project.status != PROJECT_STATUS_OPEN:
         return JsonResponse(
             {'error': 'Нельзя присоединиться к завершённому проекту.'},
-            status=400,
+            status=HTTPStatus.BAD_REQUEST,
         )
     else:
         project.participants.add(request.user)
