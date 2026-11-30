@@ -34,8 +34,8 @@ def project_detail(request, project_id):
 
 @login_required
 def create_project(request):
-    form = ProjectForm(request.POST if request.method == 'POST' else None)
-    if request.method == 'POST' and form.is_valid():
+    form = ProjectForm(request.POST or None)
+    if form.is_valid():
         project = form.save(commit=False)
         project.owner = request.user
         project.save()
@@ -53,11 +53,8 @@ def edit_project(request, project_id):
     project = get_object_or_404(Project, pk=project_id)
     if request.user != project.owner:
         raise PermissionDenied
-    form = ProjectForm(
-        request.POST if request.method == 'POST' else None,
-        instance=project,
-    )
-    if request.method == 'POST' and form.is_valid():
+    form = ProjectForm(request.POST or None, instance=project)
+    if form.is_valid():
         form.save()
         return redirect('projects:project_detail', project_id=project.pk)
     return render(

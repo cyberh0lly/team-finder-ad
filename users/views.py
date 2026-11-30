@@ -131,9 +131,9 @@ def edit_profile(request):
 def change_password(request):
     form = PasswordChangeForm(
         user=request.user,
-        data=request.POST if request.method == 'POST' else None,
+        data=request.POST or None,
     )
-    if request.method == 'POST' and form.is_valid():
+    if form.is_valid():
         user = form.save()
         update_session_auth_hash(request, user)
         return redirect('users:user_detail', user_id=user.id)
