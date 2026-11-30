@@ -73,6 +73,25 @@ class UserTests(TestCase):
         self.assertFalse(user.is_staff or user.is_superuser)
         self.assertNotIn('_auth_user_id', self.client.session)
 
+    def test_registration_followed_by_login(self):
+        for index, password in enumerate(('Registration-Secret-42!', ' Secret-With-Spaces-42! ')):
+            with self.subTest(index=index):
+                self.client.logout()
+                email = f'registration{index}@example.com'
+                response = self.client.post(reverse('users:register'), {
+                    'email': email, 'name': 'Мария', 'surname': 'Петрова',
+                    'password1': password, 'password2': password,
+                })
+                self.assertRedirects(response, reverse('users:login'))
+                user = User.objects.get(email=email)
+                self.assertNotEqual(user.password, password)
+                self.assertTrue(user.check_password(password))
+                response = self.client.post(reverse('users:login'), {
+                    'email': email, 'password': password,
+                })
+                self.assertRedirects(response, reverse('projects:project_list'))
+                self.assertEqual(int(self.client.session['_auth_user_id']), user.pk)
+
     def test_registration_rejects_invalid_data(self):
         for changes, field in (
             ({'email': self.user.email}, 'email'),

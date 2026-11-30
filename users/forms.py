@@ -31,6 +31,7 @@ class UserLoginForm(forms.Form):
     email = forms.EmailField(label='Email')
     password = forms.CharField(
         label='Пароль',
+        strip=False,
         widget=forms.PasswordInput,
     )
 
